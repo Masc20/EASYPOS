@@ -2,28 +2,28 @@
 
 # EASYPOS
 
-## Enterprise Multi-Branch Point of Sale, Kitchen Display & Business Intelligence
+## Multi-Branch Point of Sale, Kitchen Display & Back-Office Platform
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
 [![Livewire](https://img.shields.io/badge/Livewire-3.x-4E56A6?style=flat-square&logo=livewire&logoColor=white)](https://livewire.laravel.com)
 [![Filament](https://img.shields.io/badge/Filament-4.x-F59E0B?style=flat-square&logo=filament&logoColor=white)](https://filamentphp.com)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
-[![PHPUnit](https://img.shields.io/badge/Tests-137%20Passed%20%7C%20552%20Assertions-10b981?style=flat-square&logo=checkmarx&logoColor=white)](tests/)
+[![PHPUnit](https://img.shields.io/badge/PHPUnit-11.5-10b981?style=flat-square&logo=checkmarx&logoColor=white)](tests/)
 [![BIR Compliance](https://img.shields.io/badge/BIR%20Tax-RR%2016--2005%20Compliant-0284c7?style=flat-square)](https://www.bir.gov.ph)
 [![License](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
 
 <br/>
 
- A domain-driven point-of-sale and kitchen ecosystem engineered for multi-unit food and retail chains.<br/>
- Combines a zero-latency touch terminal with an executive back-office command center.
+A domain-driven point-of-sale, kitchen display, and multi-branch back-office platform built with Laravel 12, Livewire 3, and Filament 4.<br/>
+Designed for multi-branch food and retail operations with strict server-side tenancy, RBAC, and BIR-compliant tax reporting.
 
-[**Quick Start**](#quick-start) -
-[**System Capabilities**](#system-capabilities) -
-[**Architecture**](#architecture--data-flow) -
-[**Station Routing**](#station-routing--rbac) -
-[**Credentials**](#seeded-credentials) -
-[**Automated Testing**](#automated-testing)
+[**Quick Start**](#quick-start) ·
+[**System Capabilities**](#system-capabilities) ·
+[**Architecture**](#architecture--data-flow) ·
+[**Station Routing**](#station-routing--rbac) ·
+[**Credentials**](#seeded-credentials-local--testing) ·
+[**Testing**](#automated-testing--quality-tools)
 
 </div>
 
@@ -34,25 +34,18 @@
 
 <br/>
 
-**Core Architecture & Getting Started**
-
 - [System Capabilities](#system-capabilities)
-  - Point of Sale (POS) & Void Engine
-  - Kitchen Display System (KDS)
-  - Sales Intelligence & BIR RR 16-2005
-  - Catalog & Portion Management
-  - Multi-Branch Governance
-  - Security & Performance
-- [Quick Start & Local Setup](#quick-start)
-- [Seeded Credentials & Test Accounts](#seeded-credentials)
-
-**Engineering & Specifications**
-
-- [Architecture & Data Flow Diagram](#architecture--data-flow)
-- [Station Routing & Role-Based Access Control](#station-routing--rbac)
-- [Automated Testing & 16-Suite Coverage Matrix](#automated-testing)
-- [Repository Structure (Modular Monolith)](#repository-structure)
-- [Thermal & Print Specifications (80mm & A4)](#thermal--print-specifications)
+- [Quick Start](#quick-start)
+  - [Prerequisites](#prerequisites)
+  - [Local Setup](#local-setup)
+  - [Production Bootstrap](#production-bootstrap)
+- [Seeded Credentials (Local & Testing)](#seeded-credentials-local--testing)
+- [Architecture & Data Flow](#architecture--data-flow)
+- [Station Routing & RBAC](#station-routing--rbac)
+- [Automated Testing & Quality Tools](#automated-testing--quality-tools)
+- [Repository Structure](#repository-structure)
+- [Thermal & Print Specifications](#thermal--print-specifications)
+- [Additional Documentation](#additional-documentation)
 - [License](#license)
 
 </details>
@@ -73,57 +66,57 @@
     <tr>
       <td valign="top">
         <ul>
-          <li><b>Alpine.js Cart</b>: 0ms real-time search & quantity updates.</li>
-          <li><b>Multiple Payment Method</b>: Cash, Credit/Debit, and QR Ph transfers.</li>
-          <li><b>Manager Void Gate</b>: Transactional rollback with manager PIN approval.</li>
-          <li><b>80mm Receipts</b>: BIR-compliant thermal print layout.</li>
+          <li><b>Live Cart & Checkout</b>: Server-validated pricing, totals, discounts, and portion stock.</li>
+          <li><b>Multiple Payment Methods</b>: Cash, Credit/Debit, and QR Ph transfers.</li>
+          <li><b>Manager Void Gate</b>: Transactional order voiding with manager PIN authorization and restock.</li>
+          <li><b>80mm Receipts</b>: BIR-compliant thermal receipt layout.</li>
         </ul>
       </td>
       <td valign="top">
         <ul>
           <li><b>Sequential Queue</b>: Real-time ticket lifecycle (<code>new</code> &rarr; <code>served</code>).</li>
-          <li><b>Line-Item Checkoffs</b>: Plate-by-plate prep completion.</li>
-          <li><b>Rush Prioritization</b>: Visual tags & audible runner alerts.</li>
-          <li><b>Recall Grace Window</b>: Instantly undo accidental ticket bumps.</li>
+          <li><b>Line-Item Checkoffs</b>: Plate-by-plate prep completion tracking.</li>
+          <li><b>Rush Prioritization</b>: Visual priority tags and kitchen alerts.</li>
+          <li><b>Recall Grace Window</b>: Undo accidental ticket bumps.</li>
         </ul>
       </td>
       <td valign="top">
         <ul>
-          <li><b>Executive Dashboard</b>: Live revenue velocity & sales totals.</li>
+          <li><b>Executive Dashboard</b>: Revenue velocity, sales totals, and branch leaderboards.</li>
           <li><b>Peak Rush Detector</b>: Automatic Lunch & Dinner rush heuristics.</li>
-          <li><b>BIR RR 16-2005</b>: Statutory 12% VAT calculations.</li>
-          <li><b>Audit Reports</b>: Cash register balancing & printable A4 sheets.</li>
+          <li><b>BIR RR 16-2005</b>: Statutory 12% VAT, Vatable Sales, and VAT-Exempt reporting.</li>
+          <li><b>Exports & Audits</b>: Streamed CSV/Excel exports and printable A4 audit reports.</li>
         </ul>
       </td>
     </tr>
     <tr>
-      <th align="left">Catalog & Recipe Management</th>
+      <th align="left">Catalog & Portion Management</th>
       <th align="left">Multi-Branch Governance</th>
-      <th align="left">Security & Performance</th>
+      <th align="left">Security & Auditability</th>
     </tr>
     <tr>
       <td valign="top">
         <ul>
-          <li><b>Non-Blocking Loaders</b>: Scoped spinners during code generation.</li>
-          <li><b>Auto Code Engine</b>: Formats menu items (e.g. <code>BUR-001</code>).</li>
-          <li><b>86'd Quick-Toggle</b>: Real-time out-of-stock floor sync.</li>
-          <li><b>Portion Countdown</b>: Daily limited portion countdowns.</li>
+          <li><b>Auto Code Engine</b>: Concurrent-safe codes for menu items, staff, and branches.</li>
+          <li><b>86'd Quick-Toggle</b>: Instant out-of-stock sync between kitchen and POS.</li>
+          <li><b>Portion Countdown</b>: Daily limited-portion tracking per branch.</li>
+          <li><b>Category Management</b>: Structured menu categories via Filament modals.</li>
         </ul>
       </td>
       <td valign="top">
         <ul>
-          <li><b>Data Scoping</b>: Segregate menus & staff per location.</li>
-          <li><b>Instant Modal CRUD</b>: Zero full-page navigations in back office.</li>
-          <li><b>Branch Code Generator</b>: Auto-formats acronyms (e.g. <code>DOFL</code>).</li>
-          <li><b>Centralized Auditing</b>: Global order ledger & receipt reprints.</li>
+          <li><b>Branch Tenancy</b>: Server-enforced branch scoping for managers, menus, and orders.</li>
+          <li><b>Role Hierarchy</b>: Owner, System Admin (HQ), Branch Manager, and floor roles.</li>
+          <li><b>Activity Logging</b>: Centralized audit trail in <code>/admin/activity-logs</code>.</li>
+          <li><b>Centralized Ledger</b>: Global and branch-scoped order history and reprints.</li>
         </ul>
       </td>
       <td valign="top">
         <ul>
-          <li><b>Dual-Persona Gate</b>: Floor PIN vs. Back-Office Password.</li>
-          <li><b>Terminal Page Lock</b>: Traps browser back navigation on terminals.</li>
-          <li><b>Zero Layout Shift</b>: Fixed-dimension loaders prevent UI jumping.</li>
-          <li><b>Filament SPA Engine</b>: View prefetching with eager-loaded relations.</li>
+          <li><b>Dual-Persona Auth</b>: Employee ID + 4-digit PIN for floor terminals; Email + Password for back office.</li>
+          <li><b>Terminal Lock</b>: Server-enforced terminal lock/unlock flow (<code>/terminal/lock</code>) with throttling.</li>
+          <li><b>Security Headers</b>: Dedicated middleware for response hardening and active-user checks.</li>
+          <li><b>Permission Caching</b>: Preloaded Spatie permissions and rate-limited endpoints.</li>
         </ul>
       </td>
     </tr>
@@ -133,6 +126,15 @@
 ---
 
 ## Quick Start
+
+### Prerequisites
+
+- **PHP** 8.2+
+- **Composer**
+- **Node.js & npm**
+- **Database**: SQLite (default in `.env.example`), MySQL, or PostgreSQL
+
+### Local Setup
 
 ```powershell
 # 1. Clone repository and install dependencies
@@ -151,70 +153,100 @@ npm run build
 php artisan serve
 ```
 
+You can also use the Composer scripts defined in `composer.json`:
+
+```powershell
+# Full one-command setup (installs PHP & JS dependencies, generates key, migrates, builds assets)
+composer setup
+
+# Run local server, queue listener, log tail (Pail), and Vite dev server concurrently
+composer dev
+```
+
+> [!NOTE]
+> **Local `.env` Tip**: `.env.example` sets `SESSION_SECURE_COOKIE=true` for HTTPS environments. If you serve locally over plain HTTP (`http://localhost:8000`), set `SESSION_SECURE_COOKIE=false` and `APP_URL=http://localhost:8000` in your local `.env` so session cookies persist in the browser.
+
 > [!NOTE]
 > **Station Endpoints**:
-> - Floor Staff Terminal: [`http://localhost:8000/login`](http://localhost:8000/login)
-> - Administrative Command Center: [`http://localhost:8000/admin`](http://localhost:8000/admin)
+>
+> - Floor Staff Terminal: `http://localhost:8000/login`
+> - Administrative Command Center: `http://localhost:8000/admin`
+
+### Production Bootstrap
+
+`DatabaseSeeder` intentionally refuses to run when `APP_ENV=production` so demo branches, default passwords, and floor PINs are never seeded into live environments. Use `ProductionBootstrapSeeder` to create the initial Owner account from environment variables:
+
+```powershell
+# Set BOOTSTRAP_OWNER_NAME, BOOTSTRAP_OWNER_EMAIL, and BOOTSTRAP_OWNER_PASSWORD (min 16 chars)
+php artisan migrate --force
+php artisan db:seed --class=ProductionBootstrapSeeder --force
+```
 
 ---
 
-## Seeded Credentials
+## Seeded Credentials (Local & Testing)
 
-Pre-configured accounts loaded by `DatabaseSeeder`:
+When running `php artisan migrate:fresh --seed` in non-production environments, `RolesAndPermissionsSeeder` provisions two branches (**Manila - B01** and **Cebu - B02**) with the following accounts:
 
 ### Floor Staff Touch Terminals (`/login`)
-Staff sign in using **Employee ID + 4-Digit PIN** (or use the on-screen 1-click test shortcut):
+
+Floor staff sign in using **Employee ID + 4-Digit PIN**:
 
 <table width="100%">
   <thead>
     <tr>
       <th align="left">Station</th>
       <th align="left">Role</th>
-      <th align="left">Employee ID</th>
+      <th align="left">Branch 01 (Manila)</th>
+      <th align="left">Branch 02 (Cebu)</th>
       <th align="center">PIN</th>
-      <th align="left">Default Landing Route</th>
+      <th align="left">Default Route</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><b>POS Register</b></td>
-      <td>Cashier</td>
+      <td><code>cashier</code></td>
       <td><code>B01-CSH-001</code></td>
+      <td><code>B02-CSH-001</code></td>
       <td align="center"><kbd>1234</kbd></td>
-      <td><a href="http://localhost:8000/pos"><code>/pos</code></a></td>
+      <td><code>/pos</code></td>
     </tr>
     <tr>
       <td><b>Chef Station</b></td>
-      <td>Chef</td>
+      <td><code>chef</code></td>
       <td><code>B01-CHF-001</code></td>
+      <td><code>B02-CHF-001</code></td>
       <td align="center"><kbd>2345</kbd></td>
-      <td><a href="http://localhost:8000/menu"><code>/menu</code></a></td>
+      <td><code>/menu</code></td>
     </tr>
     <tr>
       <td><b>Kitchen Display</b></td>
-      <td>Cook</td>
+      <td><code>cook</code></td>
       <td><code>B01-COK-001</code></td>
+      <td><code>B02-COK-001</code></td>
       <td align="center"><kbd>3456</kbd></td>
-      <td><a href="http://localhost:8000/kitchen"><code>/kitchen</code></a></td>
+      <td><code>/kitchen</code></td>
     </tr>
     <tr>
       <td><b>Floor Void Gate</b></td>
-      <td>Branch Manager</td>
+      <td><code>branch-manager</code></td>
       <td><code>B01-MGR-001</code></td>
+      <td>&mdash;</td>
       <td align="center"><kbd>9999</kbd></td>
-      <td><a href="http://localhost:8000/pos"><code>/pos</code></a> (Manager Approval)</td>
+      <td><code>/pos</code> (Manager Approval)</td>
     </tr>
   </tbody>
 </table>
 
 ### Back-Office Administrative Portal (`/admin/login`)
-Staff sign in using **Email + Password**:
+
+Back-office users sign in using **Email + Password**:
 
 <table width="100%">
   <thead>
     <tr>
-      <th align="left">Access Level</th>
-      <th align="left">User Name</th>
+      <th align="left">Role</th>
       <th align="left">Email Address</th>
       <th align="center">Password</th>
       <th align="left">Data Scope</th>
@@ -222,15 +254,19 @@ Staff sign in using **Email + Password**:
   </thead>
   <tbody>
     <tr>
-      <td><b>Super Admin</b></td>
-      <td>System Owner</td>
+      <td><code>owner</code></td>
       <td><code>owner@easypos.com</code></td>
       <td align="center"><kbd>password</kbd></td>
-      <td>Global (All Locations)</td>
+      <td>Global (All Branches)</td>
     </tr>
     <tr>
-      <td><b>Store Manager</b></td>
-      <td>Branch Manager</td>
+      <td><code>super-admin</code></td>
+      <td><code>admin@easypos.com</code></td>
+      <td align="center"><kbd>password</kbd></td>
+      <td>Global (HQ Operations)</td>
+    </tr>
+    <tr>
+      <td><code>branch-manager</code></td>
       <td><code>mgr-b01@easypos.com</code></td>
       <td align="center"><kbd>password</kbd></td>
       <td>Branch 01 Scoped</td>
@@ -243,33 +279,34 @@ Staff sign in using **Email + Password**:
 ## Architecture & Data Flow
 
 <details>
-
-<summary>Open...</summary>
+<summary><b>System Architecture Diagram</b></summary>
 
 ```mermaid
 flowchart LR
     subgraph Terminals["Floor Touch Terminals"]
-        Login["PIN Pad (/login)"] --> Gate{"Station Gate"}
+        Login["PIN Pad (/login)"] --> Gate{"Station Gate & RBAC"}
         Gate -->|Cashier| POS["POS Register (/pos)"]
         Gate -->|Cook| KDS["Kitchen Board (/kitchen)"]
         Gate -->|Chef| Menu["Menu Catalog (/menu)"]
+        POS <--> Lock["Terminal Lock (/terminal/lock)"]
     end
 
-    subgraph Operations["Real-Time Operations"]
-        POS -->|Checkout| Order["Transactional Order"]
+    subgraph Operations["Transactional Operations"]
+        POS -->|Checkout| Order["Order & Stock Transaction"]
         Order --> Print["80mm Thermal Receipt"]
-        Order --> Ticket["KDS Cook Ticket (K-001)"]
+        Order --> Ticket["KDS Cook Ticket"]
         POS -->|Manager PIN| Void["Void & Refund Action"]
         Void -.-> CancelTicket["Cancel Ticket & Restock"]
     end
 
-    subgraph BackOffice["Back-Office Backstage (/admin)"]
-        AdminLogin["Email + Password"] --> Dashboard["Smart Dashboard<br/>- Sales Velocity<br/>- Rush Detector<br/>- Leaderboard"]
-        AdminLogin --> Sales["Sales Records<br/>- Drawer Audit<br/>- BIR RR 16-2005<br/>- Periodic CSV/A4"]
-        AdminLogin --> Modals["Instant Modal CRUD<br/>- Meals & Staff<br/>- Branches & RBAC"]
+    subgraph BackOffice["Filament Back-Office (/admin)"]
+        AdminLogin["Email + Password"] --> Dashboard["BI Dashboard & Rush Alerts"]
+        AdminLogin --> Sales["Sales Records & BIR RR 16-2005"]
+        Sales --> Exports["CSV / Excel / A4 Audit Print"]
+        AdminLogin --> Governance["Branches, Meals, Users, Roles & Audit Logs"]
     end
 
-    Operations <--> DB[("Relational Storage")]
+    Operations <--> DB[("Relational Database")]
     BackOffice <--> DB
 ```
 
@@ -279,203 +316,96 @@ flowchart LR
 
 ## Station Routing & RBAC
 
-Staff members are locked to their assigned stations upon authentication. Unauthorized access attempts trigger an immediate `403 Forbidden`:
+Every route, Livewire action, Filament resource, and report export enforces server-side authentication, active-user status, and Spatie permission checks. Unauthorized access returns `403 Forbidden`:
 
 <table width="100%">
   <thead>
     <tr>
-      <th align="left">Source Route</th>
-      <th align="left">Authentication Factor</th>
-      <th align="left">Destination Station</th>
-      <th align="left">Granted Capabilities</th>
+      <th align="left">Route</th>
+      <th align="left">Authentication</th>
+      <th align="left">Required Permission / Gate</th>
+      <th align="left">Purpose</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>/login</code></td>
-      <td>Cashier PIN (4 digits)</td>
-      <td><code>/pos</code></td>
-      <td>Take orders, apply discounts, process payments, view progress</td>
+      <td><code>/</code></td>
+      <td>Authenticated</td>
+      <td>Role-based redirect</td>
+      <td>Renders dashboard or redirects strict floor staff to their assigned station</td>
     </tr>
     <tr>
-      <td><code>/login</code></td>
-      <td>Cook PIN (4 digits)</td>
+      <td><code>/pos</code></td>
+      <td>Floor PIN / Staff</td>
+      <td><code>permission:pos.access</code> (<code>throttle:pos</code>)</td>
+      <td>Take orders, apply discounts, process payments, request voids</td>
+    </tr>
+    <tr>
       <td><code>/kitchen</code></td>
-      <td>Claim tickets, check off dishes, bump orders, recall tickets</td>
+      <td>Floor PIN / Staff</td>
+      <td><code>permission:kitchen.view</code> (<code>throttle:pos</code>)</td>
+      <td>Claim tickets, check off items, bump and recall kitchen orders</td>
     </tr>
     <tr>
-      <td><code>/login</code></td>
-      <td>Chef PIN (4 digits)</td>
       <td><code>/menu</code></td>
-      <td>Toggle 86'd status, configure daily portions, edit dishes</td>
+      <td>Floor PIN / Staff</td>
+      <td><code>permission:menu.view</code> (<code>throttle:menu</code>)</td>
+      <td>Toggle 86'd availability, adjust daily portions, manage branch dishes</td>
     </tr>
     <tr>
-      <td><code>/login</code></td>
-      <td>Manager PIN (4 digits)</td>
-      <td><code>/pos</code></td>
-      <td>Authorize order voids, refunds, and terminal audits</td>
+      <td><code>/terminal/lock</code> &amp; <code>/terminal/unlock</code></td>
+      <td>Authenticated</td>
+      <td><code>EnsureTerminalUnlocked</code> (unlock throttled <code>30,1</code>)</td>
+      <td>Lock and unlock active floor terminals mid-shift</td>
     </tr>
     <tr>
-      <td><code>/admin/login</code></td>
-      <td>Email & Password</td>
-      <td><code>/admin</code></td>
-      <td>Access executive analytics, ledger, tax compliance, and system settings</td>
+      <td><code>/admin/*</code></td>
+      <td>Email &amp; Password</td>
+      <td>Filament Panel &amp; Branch Policies</td>
+      <td>Dashboard, Sales Records, Branches, Meals, Categories, Orders, Users, Roles, Activity Logs</td>
+    </tr>
+    <tr>
+      <td><code>/admin/sales-records/*</code></td>
+      <td>Email &amp; Password</td>
+      <td><code>permission:reports.view</code> (<code>throttle:reports</code>)</td>
+      <td>A4 periodic audit report and streamed CSV / Excel exports</td>
     </tr>
   </tbody>
 </table>
-
-> [!NOTE]
-> **Terminal Lock**: Active floor screens feature history trapping (`page-lock.js`) that prevents accidental browser back navigation during live shifts.
 
 ---
 
-## Automated Testing
+## Automated Testing & Quality Tools
 
-EASYPOS includes **16 test suites** executed via PHPUnit:
+EASYPOS uses **PHPUnit 11.5** with **94 test files** organized across unit, feature, end-to-end, performance, adversarial, and security audit suites:
+
+- **`tests/Unit/`** (4 files): Enum/constant integrity, code generator services, support helpers, and floor PIN verification.
+- **`tests/Feature/`** (90 files): POS checkout & voids, kitchen lifecycle, menu availability, order progress, Filament panel & resource governance, branch isolation, error views, plus dedicated subdirectories:
+  - `Adversarial/` — Tampered inputs, wrong-branch access, and privilege escalation checks.
+  - `Auth/` — Floor PIN keypad, rate limiting, and session isolation.
+  - `E2E/` — End-to-end operational flows.
+  - `Menu/` & `Operations/` — Catalog, portion, and operational workflows.
+  - `Performance/` — Query count and performance regression checks.
+  - `Security/Audit2026/` — Security audit regression coverage.
+
+### Running Tests & Static Analysis
 
 ```powershell
+# Clear config, run Composer security audit, and execute the full test suite
+composer test
+
+# Run Laravel's test runner directly
+php artisan test
+
+# Run PHPUnit directly
 php vendor/bin/phpunit --do-not-cache-result
 ```
 
-<details open>
-<summary><b>Test Suite Matrix (137 Tests / 552 Assertions &mdash; 100% Passed)</b></summary>
+Development tooling configured in `composer.json` also includes:
 
-<br/>
-
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left">Suite</th>
-      <th align="center">Type</th>
-      <th align="center">Tests</th>
-      <th align="center">Assertions</th>
-      <th align="left">Coverage Focus</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>Sprint3AnalyticsTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">4</td>
-      <td align="center">79</td>
-      <td>Volume/revenue ranking, periodic calculations, rush heuristics, A4 audit print</td>
-    </tr>
-    <tr>
-      <td><code>PointOfSaleTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">17</td>
-      <td align="center">62</td>
-      <td>Cart calculation, multi-tender change, portion decrement, BIR accessors</td>
-    </tr>
-    <tr>
-      <td><code>MenuDatabaseTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">15</td>
-      <td align="center">66</td>
-      <td>Meal CRUD domain actions, availability toggles, non-blocking code generation</td>
-    </tr>
-    <tr>
-      <td><code>OrderProgressTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">11</td>
-      <td align="center">44</td>
-      <td>Slide-over drawer, lifecycle filtering, read-only cashier tracking, status pills</td>
-    </tr>
-    <tr>
-      <td><code>UserManagementTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">13</td>
-      <td align="center">43</td>
-      <td>Back-office staff onboarding, PIN hashing, branch scoping, active status toggle</td>
-    </tr>
-    <tr>
-      <td><code>AuthTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">10</td>
-      <td align="center">42</td>
-      <td>Floor staff PIN keypad, auto-submit logic, rate-limit lockouts, station redirects</td>
-    </tr>
-    <tr>
-      <td><code>CodeGeneratorAndEnumsTest.php</code></td>
-      <td align="center">Unit</td>
-      <td align="center">5</td>
-      <td align="center">37</td>
-      <td>SystemConstants, enum labels, auto-code generators, reactive modal binding</td>
-    </tr>
-    <tr>
-      <td><code>SalesRecordsTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">7</td>
-      <td align="center">36</td>
-      <td>Drawer balancing, BIR RR 16-2005 tax calculations, CSV export streams</td>
-    </tr>
-    <tr>
-      <td><code>KitchenTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">10</td>
-      <td align="center">35</td>
-      <td>Cook ticket claiming, plate checkoffs, bumps, ticket recalls, rush tags</td>
-    </tr>
-    <tr>
-      <td><code>AuthorizationTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">17</td>
-      <td align="center">35</td>
-      <td>Station routing, 403 enforcement, root redirection, navbar badge visibility</td>
-    </tr>
-    <tr>
-      <td><code>ErrorPagesTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">10</td>
-      <td align="center">34</td>
-      <td>Custom error views (401, 403, 404, 419, 429, 500, 503)</td>
-    </tr>
-    <tr>
-      <td><code>VoidOrderTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">5</td>
-      <td align="center">16</td>
-      <td>Transactional void execution, manager approval PIN, payment refunds, restock</td>
-    </tr>
-    <tr>
-      <td><code>TransactionHistoryTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">4</td>
-      <td align="center">12</td>
-      <td>Historical order audit, branch scoping, receipt modal inspection</td>
-    </tr>
-    <tr>
-      <td><code>FilamentPanelTest.php</code></td>
-      <td align="center">Feature</td>
-      <td align="center">7</td>
-      <td align="center">9</td>
-      <td>Admin authentication gates, panel access control, session isolation</td>
-    </tr>
-    <tr>
-      <td><code>ExampleTest.php</code> (Feature)</td>
-      <td align="center">Feature</td>
-      <td align="center">1</td>
-      <td align="center">1</td>
-      <td>Feature baseline verification</td>
-    </tr>
-    <tr>
-      <td><code>ExampleTest.php</code> (Unit)</td>
-      <td align="center">Unit</td>
-      <td align="center">1</td>
-      <td align="center">1</td>
-      <td>Unit baseline verification</td>
-    </tr>
-    <tr>
-      <td><b>Total (16 Suites)</b></td>
-      <td align="center"><b>All</b></td>
-      <td align="center"><b>137</b></td>
-      <td align="center"><b>552</b></td>
-      <td><b>100% Passing (0 Failures, 0 Errors)</b></td>
-    </tr>
-  </tbody>
-</table>
-
-</details>
+- **Laravel Pint** (`laravel/pint`) for code formatting
+- **Larastan / PHPStan** (`larastan/larastan`, `phpstan/phpstan`) for static analysis
+- **Rector** (`rector/rector`) and **Dead Code Detector** (`shipmonk/dead-code-detector`)
 
 ---
 
@@ -484,35 +414,43 @@ php vendor/bin/phpunit --do-not-cache-result
 <details>
 <summary><b>Directory Tree</b></summary>
 
-<br/>
-
 ```text
 EASYPOS/
 ├── app/
-│   ├── Domains/                                      # Modular Monolith Domains
-│   │   ├── Branches/                                 # Multi-Branch Models & Scoping
-│   │   ├── Identity/                                 # PIN Auth, Staff RBAC & Models
-│   │   ├── Kitchen/                                  # KDS Livewire & Ticket Lifecycle
-│   │   ├── Menu/                                     # Dishes, Categories & Availability
-│   │   └── PointOfSale/                              # Checkout, Orders, Voids & Analytics
-│   ├── Filament/                                     # Back-Office Admin Portal (/admin)
-│   │   ├── Pages/Dashboard.php                       # Smart BI Sales Dashboard
-│   │   ├── Pages/SalesRecords.php                    # Financial Ledger & BIR Auditing
-│   │   ├── Resources/                                # Instant Modal CRUD Resources
-│   │   └── Widgets/                                  # Revenue & Hourly Rush Charts
-│   └── Support/                                      # Centralized Enterprise Support
-│       ├── Constants/SystemConstants.php             # Statutory rates, currency & sizes
-│       ├── Enums/                                    # Type-safe PHP 8.2 Backed Enums
-│       └── Services/CodeGeneratorService.php         # Emp ID, Menu Code & Branch Code gen
+│   ├── Domains/
+│   │   ├── Audit/              # Activity logging and audit trails
+│   │   ├── Branches/           # Multi-branch models, scoping, and governance
+│   │   ├── Identity/           # PIN auth, staff RBAC, roles, and policies
+│   │   ├── Kitchen/            # KDS Livewire components and ticket lifecycle
+│   │   ├── Menu/               # Dishes, categories, availability, and portions
+│   │   └── PointOfSale/        # Checkout, orders, payments, voids, and analytics
+│   ├── Filament/               # Back-office Admin Portal (/admin)
+│   │   ├── Pages/              # Dashboard and SalesRecords
+│   │   ├── Resources/          # ActivityLogs, Branches, MealCategories, Meals, Orders, Roles, Users
+│   │   └── Widgets/            # Revenue and hourly rush widgets
+│   ├── Http/
+│   │   ├── Controllers/        # TerminalLockController
+│   │   └── Middleware/         # Terminal lock, active user, permission preload, security headers
+│   ├── Livewire/               # Shared form components (CurrencyInput, DatePicker, ProductSelect)
+│   ├── Models/                 # Base User model
+│   ├── Providers/              # AppServiceProvider, AdminPanelProvider
+│   └── Support/                # Constants, Backed Enums, sanitizers, CodeGeneratorService
+├── database/
+│   ├── migrations/             # Relational schema and indexes
+│   └── seeders/                # RolesAndPermissionsSeeder, MenuSeeder, ProductionBootstrapSeeder
 ├── resources/
-│   ├── css/app.css                                   # Tailwind CSS v4 design tokens
-│   ├── js/components/pin-pad.js                      # Zero-lag Alpine PIN pad
+│   ├── css/app.css             # Tailwind CSS v4 tokens
+│   ├── js/components/          # Alpine.js components (e.g. pin-pad.js)
 │   └── views/
-│       ├── components/pos/receipt-slip.blade.php     # 80mm BIR thermal receipt print
-│       ├── filament/pages/                           # Admin Dashboard & Ledger views
-│       ├── livewire/menu/partials/                   # Scoped non-blocking dish modal
-│       └── reports/periodic-sales-audit.blade.php    # A4 printable tax audit report
-└── tests/                                            # 16 Feature & Unit Test Suites
+│       ├── components/pos/     # receipt-slip.blade.php (80mm BIR thermal receipt)
+│       ├── filament/pages/     # Admin dashboard and ledger views
+│       └── reports/            # periodic-sales-audit.blade.php (A4 BIR tax audit sheet)
+├── routes/
+│   ├── web.php                 # Station, terminal lock, and report export routes
+│   └── auth.php                # Authentication routes
+└── tests/
+    ├── Unit/                   # Unit tests (4 files)
+    └── Feature/                # Feature, E2E, Adversarial, Performance & Security suites (90 files)
 ```
 
 </details>
@@ -532,7 +470,7 @@ EASYPOS/
     <tr>
       <td valign="top">
         <ul>
-          <li><b>Target View</b>: <code>components/pos/receipt-slip.blade.php</code></li>
+          <li><b>Target View</b>: <code>resources/views/components/pos/receipt-slip.blade.php</code></li>
           <li><b>Dimensions</b>: 72mm printable width on standard 80mm roll.</li>
           <li><b>Compliance</b>: Store TIN, MIN, POS Machine Serial No., Cashier ID.</li>
           <li><b>Exemptions</b>: Senior Citizen / PWD ID acknowledgment lines.</li>
@@ -540,7 +478,7 @@ EASYPOS/
       </td>
       <td valign="top">
         <ul>
-          <li><b>Target View</b>: <code>reports/periodic-sales-audit.blade.php</code></li>
+          <li><b>Target View</b>: <code>resources/views/reports/periodic-sales-audit.blade.php</code></li>
           <li><b>Dimensions</b>: Standard A4 portrait margins (<code>12mm 10mm 12mm 10mm</code>).</li>
           <li><b>Regulations</b>: BIR Revenue Regulation RR 16-2005 tax schedule.</li>
           <li><b>Ledger</b>: Vatable Sales, 12% Output VAT, VAT-Exempt, Net Tax Due.</li>
@@ -549,6 +487,18 @@ EASYPOS/
     </tr>
   </tbody>
 </table>
+
+---
+
+## Additional Documentation
+
+- [AGENTS.md](AGENTS.md) — Repository architecture, authorization boundaries, and engineering conventions
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Deployment checklist and environment configuration
+- [RBAC_AUTHORIZATION_MATRIX.md](RBAC_AUTHORIZATION_MATRIX.md) — Role and permission matrix
+- [SECURITY_AUDIT.md](SECURITY_AUDIT.md) — Security findings and hardening controls
+- [ERROR_VIEWS_GUIDE.md](ERROR_VIEWS_GUIDE.md) — Error page behavior and status code handling
+- [PERFORMANCE.md](PERFORMANCE.md) — Performance investigation and optimization notes
+- [RULE.md](RULE.md) — Testing standards and verification requirements
 
 ---
 
