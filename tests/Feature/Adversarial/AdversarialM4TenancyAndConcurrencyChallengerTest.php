@@ -295,10 +295,10 @@ class AdversarialM4TenancyAndConcurrencyChallengerTest extends TestCase
             $this->assertTrue(true);
         }
 
-        // Cook A attempts to mark ready Branch B ticket
+        // Cook A attempts to mark served Branch B ticket
         try {
-            $component->call('markReady', $ticketB->id);
-            $this->fail('Expected ModelNotFoundException when marking ready ticket from another branch');
+            $component->call('markServed', $ticketB->id);
+            $this->fail('Expected ModelNotFoundException when marking served ticket from another branch');
         } catch (ModelNotFoundException $e) {
             $this->assertTrue(true);
         }

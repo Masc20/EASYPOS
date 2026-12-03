@@ -277,30 +277,8 @@
                             @endforeach
                         </div>
 
-                        <div class="pt-2 border-t border-brand-border flex items-center gap-2">
-                            <button type="button" wire:click="markReady({{ $ticket->id }})"
-                                wire:loading.attr="disabled" wire:target="markReady({{ $ticket->id }})"
-                                class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-brand-success hover:bg-brand-success/90 disabled:opacity-60 text-white py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-2xs">
-                                <span wire:loading.remove wire:target="markReady({{ $ticket->id }})"
-                                    class="inline-flex items-center gap-1.5">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
-                                    <span>Mark Ready</span>
-                                </span>
-                                <span wire:loading.flex wire:target="markReady({{ $ticket->id }})"
-                                    class="inline-flex items-center gap-1.5">
-                                    <svg class="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24"
-                                        fill="none">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10"
-                                            stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z">
-                                        </path>
-                                    </svg>
-                                    <span>Plating...</span>
-                                </span>
-                            </button>
+                        <div class="pt-2 border-t border-brand-border flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-brand-text-muted">Tap each dish when done</span>
 
                             <button type="button" wire:click="togglePriority({{ $ticket->id }})"
                                 wire:loading.attr="disabled" wire:target="togglePriority({{ $ticket->id }})"

@@ -161,14 +161,16 @@ class Tier3WorkflowAndHardeningE2ETest extends TestCase
             ->assertDontSee($b1Order->order_number)
             ->assertDontSee('Maria Clara');
 
-        // 5. Cook 1 claims, toggles first item, marks ready, and marks served
-        $firstTicketItem = $b1Ticket->items->first();
-        Livewire::actingAs($this->cook1)
+        // 5. Cook 1 claims, toggles all items to auto-advance to ready, and marks served
+        $kitchen = Livewire::actingAs($this->cook1)
             ->test(KitchenDisplay::class)
-            ->call('claimTicket', $b1Ticket->id)
-            ->call('toggleItem', $firstTicketItem->id)
-            ->call('markReady', $b1Ticket->id)
-            ->call('markServed', $b1Ticket->id);
+            ->call('claimTicket', $b1Ticket->id);
+
+        foreach ($b1Ticket->items as $ticketItem) {
+            $kitchen->call('toggleItem', $ticketItem->id);
+        }
+
+        $kitchen->call('markServed', $b1Ticket->id);
 
         $b1Ticket->refresh();
         $b1Order->refresh();

@@ -91,13 +91,6 @@ class KitchenDisplay extends Component
         $action->execute($ticket, $user);
     }
 
-    public function markReady(int $ticketId, UpdateKitchenTicketStatusAction $action): void
-    {
-        $branchId = $this->resolveBranchId();
-        $ticket = KitchenTicket::forBranch($branchId)->findOrFail($ticketId);
-        $action->execute($ticket, KitchenTicketStatus::READY->value);
-    }
-
     public function markServed(int $ticketId, UpdateKitchenTicketStatusAction $action): void
     {
         $branchId = $this->resolveBranchId();

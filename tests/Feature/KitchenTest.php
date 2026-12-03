@@ -111,7 +111,8 @@ class KitchenTest extends TestCase
         Livewire::actingAs($this->cook)
             ->test(KitchenDisplay::class)
             ->call('claimTicket', $ticket->id)
-            ->assertSee('Mark Ready');
+            ->assertSee('Tap each dish when done')
+            ->assertDontSee('Mark Ready');
 
         $ticket->refresh();
         $this->assertEquals('in_prep', $ticket->status);
@@ -142,20 +143,27 @@ class KitchenTest extends TestCase
         $this->assertEquals('ready', $ticket->status);
     }
 
-    public function test_cook_can_mark_ticket_ready(): void
+    public function test_kitchen_display_does_not_expose_mark_ready_button_or_action(): void
     {
         $ticket = $this->createPaidOrderWithKitchenTicket();
         $this->actingAs($this->cook);
         app(ClaimKitchenTicketAction::class)->execute($ticket, $this->cook);
 
-        Livewire::actingAs($this->cook)
+        $component = Livewire::actingAs($this->cook)
             ->test(KitchenDisplay::class)
-            ->call('markReady', $ticket->id)
-            ->assertSee('Bump Ticket');
+            ->assertDontSee('Mark Ready')
+            ->assertDontSeeHtml('wire:click="markReady(');
+
+        try {
+            $component->call('markReady', $ticket->id);
+            $this->fail('Expected MethodNotFoundException when calling removed markReady action');
+        } catch (\Livewire\Exceptions\MethodNotFoundException) {
+            $this->assertTrue(true);
+        }
 
         $ticket->refresh();
-        $this->assertEquals('ready', $ticket->status);
-        $this->assertNotNull($ticket->ready_at);
+        $this->assertEquals('in_prep', $ticket->status);
+        $this->assertNull($ticket->ready_at);
     }
 
     public function test_cook_or_runner_can_mark_ticket_served_and_completes_order(): void
