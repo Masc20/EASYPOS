@@ -292,6 +292,7 @@ class AdversarialCheckoutAndAggregationParityTest extends TestCase
             'cashier_id' => $this->cashier->id,
             'payment_method' => PaymentMethod::QR_TRANSFER->value,
             'amount_tendered' => 350.00,
+            'reference_number' => 'QR-PARITY-01',
         ]);
 
         $o3 = $this->createOrderAction->execute([
