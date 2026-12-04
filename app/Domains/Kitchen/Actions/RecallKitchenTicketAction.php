@@ -28,6 +28,15 @@ class RecallKitchenTicketAction
                 throw new \InvalidArgumentException('Cancelled orders cannot be recalled.');
             }
             $ticket->setRelation('order', $order);
+
+            if ($ticket->status !== KitchenTicketStatus::SERVED->value || $ticket->served_at === null) {
+                throw new \InvalidArgumentException('Only served tickets can be recalled.');
+            }
+
+            if (! $ticket->isRecallable()) {
+                throw new \InvalidArgumentException('The recall window has expired for this served order.');
+            }
+
             $previousStatus = $ticket->status;
 
             $ticket->update([

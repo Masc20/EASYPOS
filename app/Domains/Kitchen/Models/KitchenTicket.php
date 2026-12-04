@@ -135,4 +135,25 @@ class KitchenTicket extends Model
     {
         return $this->items->every(fn ($item) => $item->status === KitchenTicketItemStatus::DONE->value);
     }
+
+    /**
+     * Determine whether this ticket is still within the recall grace window.
+     */
+    public function isRecallable(): bool
+    {
+        if ($this->status !== KitchenTicketStatus::SERVED->value || $this->served_at === null) {
+            return false;
+        }
+
+        if ($this->order && $this->order->status === OrderStatus::CANCELLED->value) {
+            return false;
+        }
+
+        $windowMinutes = (int) config('pos.kitchen.recall_window_minutes', 5);
+        if ($windowMinutes <= 0) {
+            return false;
+        }
+
+        return now()->lessThanOrEqualTo($this->served_at->copy()->addMinutes($windowMinutes));
+    }
 }

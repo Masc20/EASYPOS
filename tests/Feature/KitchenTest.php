@@ -421,4 +421,70 @@ class KitchenTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         app(ToggleKitchenItemStatusAction::class)->execute($item, 'bogus_status');
     }
+
+    public function test_cook_cannot_recall_served_ticket_after_grace_window_expires(): void
+    {
+        config(['pos.kitchen.recall_window_minutes' => 5]);
+
+        $ticket = $this->createPaidOrderWithKitchenTicket();
+        $this->actingAs($this->cook);
+        app(UpdateKitchenTicketStatusAction::class)->execute($ticket, KitchenTicketStatus::SERVED->value);
+
+        $servedAt = now()->subMinutes(6);
+        $ticket->update(['served_at' => $servedAt]);
+
+        Livewire::actingAs($this->cook)
+            ->test(KitchenDisplay::class)
+            ->call('recallTicket', $ticket->id)
+            ->assertSet('recallError', 'The recall window has expired for this served order.');
+
+        $ticket->refresh();
+        $this->assertSame(KitchenTicketStatus::SERVED->value, $ticket->status);
+        $this->assertNotNull($ticket->served_at);
+        $this->assertSame('completed', $ticket->order->status);
+        $this->assertNotNull($ticket->order->completed_at);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The recall window has expired for this served order.');
+        app(RecallKitchenTicketAction::class)->execute($ticket);
+    }
+
+    public function test_recall_rejects_non_served_ticket(): void
+    {
+        $ticket = $this->createPaidOrderWithKitchenTicket();
+        $this->actingAs($this->cook);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Only served tickets can be recalled.');
+
+        try {
+            app(RecallKitchenTicketAction::class)->execute($ticket);
+        } finally {
+            $this->assertSame(KitchenTicketStatus::NEW->value, $ticket->fresh()->status);
+        }
+    }
+
+    public function test_recall_drawer_shows_recall_button_only_within_grace_window(): void
+    {
+        config(['pos.kitchen.recall_window_minutes' => 5]);
+
+        $recentTicket = $this->createPaidOrderWithKitchenTicket();
+        $expiredTicket = $this->createPaidOrderWithKitchenTicket();
+
+        $this->actingAs($this->cook);
+        app(UpdateKitchenTicketStatusAction::class)->execute($recentTicket, KitchenTicketStatus::SERVED->value);
+        app(UpdateKitchenTicketStatusAction::class)->execute($expiredTicket, KitchenTicketStatus::SERVED->value);
+
+        $recentTicket->update(['served_at' => now()->subMinute()]);
+        $expiredTicket->update(['served_at' => now()->subMinutes(10)]);
+
+        $this->assertTrue($recentTicket->fresh()->isRecallable());
+        $this->assertFalse($expiredTicket->fresh()->isRecallable());
+
+        Livewire::actingAs($this->cook)
+            ->test(KitchenDisplay::class)
+            ->assertSee('wire:click="recallTicket('.$recentTicket->id.')"', false)
+            ->assertDontSee('wire:click="recallTicket('.$expiredTicket->id.')"', false)
+            ->assertSee('Completed');
+    }
 }

@@ -28,6 +28,8 @@ class KitchenDisplay extends Component
 
     public bool $showRecallDrawer = false;
 
+    public ?string $recallError = null;
+
     public bool $audioAlertEnabled = true;
 
     public int $lastKnownNewCount = 0;
@@ -117,13 +119,20 @@ class KitchenDisplay extends Component
 
     public function recallTicket(int $ticketId, RecallKitchenTicketAction $action): void
     {
+        $this->recallError = null;
         $branchId = $this->resolveBranchId();
         $ticket = KitchenTicket::forBranch($branchId)->findOrFail($ticketId);
-        $action->execute($ticket);
+
+        try {
+            $action->execute($ticket);
+        } catch (\InvalidArgumentException $e) {
+            $this->recallError = $e->getMessage();
+        }
     }
 
     public function toggleRecallDrawer(): void
     {
+        $this->recallError = null;
         $this->showRecallDrawer = ! $this->showRecallDrawer;
     }
 
@@ -207,6 +216,7 @@ class KitchenDisplay extends Component
             'inPrepTickets' => $inPrepTickets,
             'readyTickets' => $readyTickets,
             'recentServedTickets' => $recentServedTickets,
+            'recallWindowMinutes' => (int) config('pos.kitchen.recall_window_minutes', 5),
             'totalActiveCount' => $totalActiveCount,
             'overflowCount' => $overflowCount,
             'counts' => [

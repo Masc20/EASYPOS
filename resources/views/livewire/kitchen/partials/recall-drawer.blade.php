@@ -15,7 +15,13 @@
             <div class="p-4 border-b border-brand-border flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-black uppercase text-brand-text">Recently Served Tickets</h3>
-                    <p class="text-xs text-brand-text-muted">Recall an order if bumped by mistake</p>
+                    <p class="text-xs text-brand-text-muted">
+                        @if (($recallWindowMinutes ?? 0) > 0)
+                            Recall an order within {{ $recallWindowMinutes }} {{ \Illuminate\Support\Str::plural('minute', $recallWindowMinutes) }} if bumped by mistake
+                        @else
+                            Served orders are locked once completed
+                        @endif
+                    </p>
                 </div>
                 <button type="button" x-on:click="showRecallDrawer = false"
                     class="rounded-sm p-1 text-brand-text-muted hover:text-brand-text cursor-pointer">
@@ -27,6 +33,12 @@
             </div>
 
             <div class="p-4 overflow-y-auto flex-1 space-y-3">
+                @if ($recallError)
+                    <div class="rounded-md border border-brand-error/40 bg-brand-error/10 px-3 py-2 text-xs font-semibold text-brand-error">
+                        {{ $recallError }}
+                    </div>
+                @endif
+
                 @forelse ($recentServedTickets as $servedTicket)
                     <div class="rounded-md border border-brand-border bg-brand-bg/50 p-3 space-y-2">
                         <div class="flex items-center justify-between">
@@ -36,14 +48,21 @@
                                 <span
                                     class="text-xs text-brand-text-muted">{{ $servedTicket->order->order_number }}</span>
                             </div>
-                            <button type="button" wire:click="recallTicket({{ $servedTicket->id }})"
-                                wire:loading.attr="disabled" wire:target="recallTicket({{ $servedTicket->id }})"
-                                class="rounded-sm bg-brand-primary hover:bg-brand-primary-hover disabled:opacity-60 text-white px-2.5 py-1 text-xs font-semibold transition cursor-pointer">
-                                <span wire:loading.remove wire:target="recallTicket({{ $servedTicket->id }})">↩
-                                    Recall</span>
-                                <span wire:loading
-                                    wire:target="recallTicket({{ $servedTicket->id }})">Restoring...</span>
-                            </button>
+                            @if ($servedTicket->isRecallable())
+                                <button type="button" wire:click="recallTicket({{ $servedTicket->id }})"
+                                    wire:loading.attr="disabled" wire:target="recallTicket({{ $servedTicket->id }})"
+                                    class="rounded-sm bg-brand-primary hover:bg-brand-primary-hover disabled:opacity-60 text-white px-2.5 py-1 text-xs font-semibold transition cursor-pointer">
+                                    <span wire:loading.remove wire:target="recallTicket({{ $servedTicket->id }})">↩
+                                        Recall</span>
+                                    <span wire:loading
+                                        wire:target="recallTicket({{ $servedTicket->id }})">Restoring...</span>
+                                </button>
+                            @else
+                                <span title="Recall window expired"
+                                    class="rounded-sm border border-brand-border bg-brand-card px-2 py-0.5 text-[11px] font-semibold text-brand-text-muted">
+                                    Completed
+                                </span>
+                            @endif
                         </div>
                         <div class="text-[11px] text-brand-text-muted">
                             Served at:

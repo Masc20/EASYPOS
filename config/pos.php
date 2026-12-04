@@ -15,4 +15,18 @@ return [
         'symbol' => env('POS_CURRENCY_SYMBOL', '₱'),
         'precision' => 2,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Kitchen Display System (KDS) Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Grace window (in minutes) during which a served ticket can still be
+    | recalled back to the ready queue if bumped by mistake. Set to 0 to
+    | disallow recalls once a ticket is marked served.
+    |
+    */
+    'kitchen' => [
+        'recall_window_minutes' => (int) env('KITCHEN_RECALL_WINDOW_MINUTES', 5),
+    ],
 ];
