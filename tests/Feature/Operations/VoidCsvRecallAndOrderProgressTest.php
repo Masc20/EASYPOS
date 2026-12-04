@@ -133,7 +133,8 @@ class VoidCsvRecallAndOrderProgressTest extends TestCase
         $this->assertSame(PaymentStatus::REFUNDED->value, $order1->fresh()->payment_status);
         $this->assertSame(KitchenTicketStatus::CANCELLED->value, $ticket1->fresh()->status);
 
-        // 2. Super-Admin (branch_id === null, cross-branch authorized)
+        // 2. Super-Admin (branch_id === null, cross-branch authorized when granted pos.refund)
+        $this->superAdmin->givePermissionTo('pos.refund');
         ['order' => $order2] = $this->createActiveOrderWithTicket($this->branch1, 'ORD-VOID-02');
 
         Livewire::actingAs($this->cashier1)

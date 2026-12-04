@@ -50,7 +50,7 @@ class RbacIdentityRevocationTest extends TestCase
     public function test_direct_permission_allows_a_roleless_user_and_revocation_is_observed_next_request(): void
     {
         $user = $this->user();
-        $user->givePermissionTo(['admin.access', 'reports.view']);
+        $user->givePermissionTo(['admin.access', 'dashboard.view']);
         $this->actingAs($user)->get('/admin')->assertOk();
         $this->assertTrue($user->relationLoaded('permissions'));
 
@@ -63,7 +63,7 @@ class RbacIdentityRevocationTest extends TestCase
     {
         $user = $this->user();
         $reports = Role::create(['name' => 'report-reader', 'guard_name' => 'web']);
-        $reports->givePermissionTo('reports.view');
+        $reports->givePermissionTo('dashboard.view');
         $portal = Role::create(['name' => 'portal-entry', 'guard_name' => 'web']);
         $portal->givePermissionTo('admin.access');
         $user->assignRole($reports, $portal);
@@ -72,7 +72,7 @@ class RbacIdentityRevocationTest extends TestCase
         User::findOrFail($user->id)->removeRole($portal);
 
         $this->get('/admin')->assertForbidden();
-        $this->assertTrue($user->can('reports.view'));
+        $this->assertTrue($user->can('dashboard.view'));
     }
 
     public function test_request_refreshes_role_scope_and_permissions_for_reused_user(): void

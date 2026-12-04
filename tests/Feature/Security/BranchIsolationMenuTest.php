@@ -521,7 +521,7 @@ class BranchIsolationMenuTest extends TestCase
         $this->assertFalse(UserResource::canAccess());
         $this->get('/admin/users')->assertStatus(403);
 
-        $mgrRole->revokePermissionTo(['reports.view', 'pos.refund']);
+        $mgrRole->revokePermissionTo(['reports.view', 'transactions.view']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->manager1->unsetRelation('roles')->unsetRelation('permissions');
         $this->actingAs($this->manager1);

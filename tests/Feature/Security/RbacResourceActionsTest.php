@@ -133,7 +133,7 @@ class RbacResourceActionsTest extends TestCase
     public function test_reports_and_widgets_reject_missing_report_permission(): void
     {
         $role = Role::findByName('super-admin', 'web');
-        $role->revokePermissionTo('reports.view');
+        $role->revokePermissionTo(['dashboard.view', 'reports.view']);
         $this->actingAs(User::where('email', 'admin@easypos.com')->firstOrFail()->fresh());
 
         foreach ([Dashboard::class, SalesRecords::class, DailySalesRevenueChart::class, PaymentMethodsDistributionChart::class, PeakSalesHoursChart::class] as $component) {
