@@ -346,9 +346,9 @@ class Sec03CheckoutValidationTest extends TestCase
         $paymentAction = new ProcessPaymentAction();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Reference number cannot exceed 100 characters');
+        $this->expectExceptionMessage('Reference number must be 6 to 11 alphanumeric characters or dashes (no spaces).');
 
-        $oversizedRef = str_repeat('REF-99999-', 12); // 132 chars > 100 limit
+        $oversizedRef = str_repeat('REF-99999-', 12); // 132 chars > 11 limit
 
         $paymentAction->execute($order, [
             'payment_method' => PaymentMethod::CARD->value,
@@ -399,5 +399,157 @@ class Sec03CheckoutValidationTest extends TestCase
         ], $createAction, $paymentAction);
 
         $this->assertStringContainsString('Reference / Approval Code is required', (string) $error);
+    }
+
+    public function test_payment_enforces_method_specific_reference_number_patterns(): void
+    {
+        $createAction = new CreateOrderAction();
+        $paymentAction = new ProcessPaymentAction();
+
+        $invalidCases = [
+            [PaymentMethod::CARD->value, '123', '6 to 11'],
+            [PaymentMethod::CARD->value, 'test', '6 to 11'],
+            [PaymentMethod::CARD->value, 'TRACE-123456', '6 to 11'], // 12 chars > 11
+            [PaymentMethod::CARD->value, 'REF 1234', '6 to 11'], // space
+            [PaymentMethod::CARD->value, '000000', 'repeated dummy character'],
+            [PaymentMethod::QR_TRANSFER->value, '12345', '6 to 32'], // < 6
+            [PaymentMethod::QR_TRANSFER->value, str_repeat('A', 33), '6 to 32'], // 33 chars > 32
+            [PaymentMethod::QR_TRANSFER->value, 'GCASH 90281', '6 to 32'], // space
+        ];
+
+        foreach ($invalidCases as [$method, $ref, $expectedMessage]) {
+            $order = $createAction->execute([
+                'branch_id' => $this->branch->id,
+                'cashier_id' => $this->cashier->id,
+                'order_type' => OrderType::DINE_IN->value,
+                'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+            ]);
+
+            try {
+                $paymentAction->execute($order, [
+                    'payment_method' => $method,
+                    'amount_tendered' => 60.00,
+                    'reference_number' => $ref,
+                ]);
+                $this->fail("Expected InvalidArgumentException for method {$method} and ref '{$ref}'.");
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString($expectedMessage, $e->getMessage());
+            }
+        }
+
+        // Valid Card (11 chars) and Valid QR (19 chars) succeed
+        $cardOrder = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        $cardResult = $paymentAction->execute($cardOrder, [
+            'payment_method' => PaymentMethod::CREDIT_CARD->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'TRACE-88492',
+        ]);
+        $this->assertSame('TRACE-88492', $cardResult['payment']->reference_number);
+
+        $qrOrder = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        $qrResult = $paymentAction->execute($qrOrder, [
+            'payment_method' => PaymentMethod::QR_TRANSFER->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'GCASH-0012345678901',
+        ]);
+        $this->assertSame('GCASH-0012345678901', $qrResult['payment']->reference_number);
+    }
+
+    public function test_payment_blocks_duplicate_and_refunded_reference_numbers_but_allows_failed_or_voided(): void
+    {
+        $createAction = new CreateOrderAction();
+        $paymentAction = new ProcessPaymentAction();
+
+        // 1. Successful card payment
+        $order1 = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        $result1 = $paymentAction->execute($order1, [
+            'payment_method' => PaymentMethod::CREDIT_CARD->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'CARD-112233',
+        ]);
+
+        // 2. Duplicate in same branch + card family (even different case / debit_card) is blocked
+        $order2 = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        try {
+            $paymentAction->execute($order2, [
+                'payment_method' => PaymentMethod::DEBIT_CARD->value,
+                'amount_tendered' => 60.00,
+                'reference_number' => 'card-112233',
+            ]);
+            $this->fail('Expected duplicate card reference number to be rejected.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('has already been used', $e->getMessage());
+        }
+
+        // 3. Same ref# on QR / E-Wallet (different method family) is allowed
+        $qrOrder = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        $qrResult = $paymentAction->execute($qrOrder, [
+            'payment_method' => PaymentMethod::QR_TRANSFER->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'CARD-112233',
+        ]);
+        $this->assertSame('CARD-112233', $qrResult['payment']->reference_number);
+
+        // 4. Mark first card payment as refunded -> reuse MUST still be blocked
+        $result1['payment']->update(['status' => 'refunded']);
+        try {
+            $paymentAction->execute($order2, [
+                'payment_method' => PaymentMethod::CREDIT_CARD->value,
+                'amount_tendered' => 60.00,
+                'reference_number' => 'CARD-112233',
+            ]);
+            $this->fail('Expected refunded reference number reuse to be rejected.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('has already been used', $e->getMessage());
+        }
+
+        // 5. Mark first card payment as failed -> reuse IS allowed
+        $result1['payment']->update(['status' => 'failed']);
+        $retryResult = $paymentAction->execute($order2, [
+            'payment_method' => PaymentMethod::CREDIT_CARD->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'CARD-112233',
+        ]);
+        $this->assertSame('successful', $retryResult['payment']->status);
+
+        // 6. Voided payment reference number can also be reused
+        $retryResult['payment']->update(['status' => 'voided']);
+        $order3 = $createAction->execute([
+            'branch_id' => $this->branch->id,
+            'cashier_id' => $this->cashier->id,
+            'order_type' => OrderType::DINE_IN->value,
+            'items' => [['meal_id' => $this->meal2->id, 'quantity' => 1]],
+        ]);
+        $voidRetry = $paymentAction->execute($order3, [
+            'payment_method' => PaymentMethod::CREDIT_CARD->value,
+            'amount_tendered' => 60.00,
+            'reference_number' => 'CARD-112233',
+        ]);
+        $this->assertSame('successful', $voidRetry['payment']->status);
     }
 }

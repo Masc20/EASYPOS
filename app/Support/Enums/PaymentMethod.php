@@ -40,4 +40,39 @@ enum PaymentMethod: string
             self::CARD->value,
         ];
     }
+
+    public function isCardMethod(): bool
+    {
+        return in_array($this, [self::CARD, self::CREDIT_CARD, self::DEBIT_CARD], true);
+    }
+
+    public function referenceMaxLength(): int
+    {
+        return $this->isCardMethod() ? 11 : 32;
+    }
+
+    public function referencePattern(): string
+    {
+        return $this->isCardMethod()
+            ? '/^[A-Za-z0-9\-]{6,11}$/'
+            : '/^[A-Za-z0-9\-]{6,32}$/';
+    }
+
+    /**
+     * Payment method values that share the same reference-number uniqueness scope.
+     *
+     * @return array<int, string>
+     */
+    public function duplicateScopeMethods(): array
+    {
+        if ($this->isCardMethod()) {
+            return [
+                self::CARD->value,
+                self::CREDIT_CARD->value,
+                self::DEBIT_CARD->value,
+            ];
+        }
+
+        return [$this->value];
+    }
 }

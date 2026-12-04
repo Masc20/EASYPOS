@@ -85,7 +85,7 @@ class Tier4ResilienceAndPerformanceE2ETest extends TestCase
             'order_type' => OrderType::DINE_IN->value,
             'table_number' => '9',
             'payment_method' => PaymentMethod::CARD->value,
-            'reference_number' => 'CARD-SHIFT-03',
+            'reference_number' => 'CARD-SHF-03',
         ], $b1Tracked, 2);
 
         $this->assertSame(8, (int) $b1Tracked->fresh()->stock_quantity);

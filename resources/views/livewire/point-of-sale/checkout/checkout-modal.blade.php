@@ -67,10 +67,23 @@
                     return;
                 }
             } else {
-                if (!this.referenceNumber.trim()) {
+                const ref = (this.referenceNumber || '').trim();
+                if (!ref) {
                     this.errorMessage = 'Reference / Approval Code is required for card and digital payments.';
                     return;
                 }
+                const isCard = ['card', 'credit_card', 'debit_card'].includes(this.paymentMethod);
+                const maxLen = isCard ? 11 : 32;
+                const refPattern = isCard ? /^[A-Za-z0-9\-]{6,11}$/ : /^[A-Za-z0-9\-]{6,32}$/;
+                if (!refPattern.test(ref)) {
+                    this.errorMessage = `Reference number must be 6 to ${maxLen} alphanumeric characters or dashes (no spaces).`;
+                    return;
+                }
+                if (/^(.)\1+$/.test(ref)) {
+                    this.errorMessage = 'Reference number cannot be a repeated dummy character.';
+                    return;
+                }
+                this.referenceNumber = ref;
             }
     
             this.isProcessing = true;
@@ -245,8 +258,14 @@
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-brand-text mb-1">
                     Transaction / Trace Reference #
                 </label>
-                <input type="text" x-model="referenceNumber" placeholder="e.g. TRACE-884920 or GCash Ref 90281"
+                <input type="text" x-model="referenceNumber"
+                    :maxlength="['card', 'credit_card', 'debit_card'].includes(paymentMethod) ? 11 : 32"
+                    :placeholder="['card', 'credit_card', 'debit_card'].includes(paymentMethod) ? 'e.g. TRACE-8849 or 884920' : 'e.g. 0012345678901 or MAYA-884920'"
                     class="w-full rounded-md border border-brand-border bg-brand-bg px-3.5 py-2 text-sm text-brand-text font-mono focus:border-brand-primary focus:bg-brand-card focus:outline-none focus:ring-1 focus:ring-brand-primary/20 transition">
+                <p class="mt-1 text-[11px] text-brand-text-muted">
+                    <span x-text="['card', 'credit_card', 'debit_card'].includes(paymentMethod) ? '6–11' : '6–32'"></span>
+                    alphanumeric characters or dashes (no spaces).
+                </p>
             </div>
         </div>
 

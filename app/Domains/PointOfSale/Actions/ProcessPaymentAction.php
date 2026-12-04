@@ -65,9 +65,42 @@ class ProcessPaymentAction
                 throw new InvalidArgumentException("Invalid payment method: {$paymentMethod}");
             }
 
-            $referenceNumber = $data['reference_number'] ?? null;
-            if ($referenceNumber !== null && mb_strlen((string) $referenceNumber) > 100) {
-                throw new InvalidArgumentException("Reference number cannot exceed 100 characters.");
+            $paymentMethodEnum = PaymentMethod::from($paymentMethod);
+
+            $rawReference = $data['reference_number'] ?? null;
+            $referenceNumber = $rawReference !== null ? trim((string) $rawReference) : null;
+            if ($referenceNumber === '') {
+                $referenceNumber = null;
+            }
+
+            if (in_array($paymentMethod, PaymentMethod::referenceRequiredValues(), true) && $referenceNumber === null) {
+                throw new InvalidArgumentException('Reference / Approval Code is required for card and digital payments.');
+            }
+
+            if ($referenceNumber !== null) {
+                if (! preg_match($paymentMethodEnum->referencePattern(), $referenceNumber)) {
+                    throw new InvalidArgumentException(sprintf(
+                        'Reference number must be 6 to %d alphanumeric characters or dashes (no spaces).',
+                        $paymentMethodEnum->referenceMaxLength()
+                    ));
+                }
+
+                if (preg_match('/^(.)\1+$/', $referenceNumber)) {
+                    throw new InvalidArgumentException('Reference number cannot be a repeated dummy character.');
+                }
+
+                $duplicateExists = Payment::where('branch_id', $order->branch_id)
+                    ->whereIn('payment_method', $paymentMethodEnum->duplicateScopeMethods())
+                    ->whereRaw('LOWER(reference_number) = ?', [mb_strtolower($referenceNumber)])
+                    ->whereNotIn('status', ['failed', 'voided'])
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($duplicateExists) {
+                    throw new InvalidArgumentException(
+                        "Reference number '{$referenceNumber}' has already been used for a {$paymentMethodEnum->label()} payment."
+                    );
+                }
             }
 
             $totalDue = (float) $order->total_amount;
