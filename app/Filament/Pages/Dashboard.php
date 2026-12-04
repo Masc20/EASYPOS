@@ -19,7 +19,7 @@ class Dashboard extends BaseDashboard
 
         return (bool) ($user
             && $user->canAccessAdmin()
-            && $user->can('reports.view')
+            && $user->can('dashboard.view')
             && (! $user->isBranchScoped() || $user->branch_id !== null));
     }
 

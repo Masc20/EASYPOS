@@ -41,14 +41,15 @@ class RoleFormModalTest extends TestCase
                 'name' => 'shift-lead',
                 'permissions_pos' => ['pos.access', 'pos.checkout'],
                 'permissions_operations' => ['menu.view', 'kitchen.view'],
-                'permissions_management' => ['reports.view'],
+                'permissions_reports' => ['reports.view', 'audit_logs.view'],
+                'permissions_management' => ['users.manage'],
             ])
             ->assertHasNoActionErrors();
 
         $role = Role::where('name', 'shift-lead')->first();
         $this->assertNotNull($role);
         $this->assertEqualsCanonicalizing(
-            ['pos.access', 'pos.checkout', 'menu.view', 'kitchen.view', 'reports.view'],
+            ['pos.access', 'pos.checkout', 'menu.view', 'kitchen.view', 'reports.view', 'audit_logs.view', 'users.manage'],
             $role->permissions()->pluck('name')->toArray()
         );
     }
@@ -65,12 +66,14 @@ class RoleFormModalTest extends TestCase
                 'name' => 'temp-lead',
                 'permissions_pos' => ['pos.access'],
                 'permissions_operations' => ['kitchen.view'],
-                'permissions_management' => ['reports.view'],
+                'permissions_reports' => ['reports.view'],
+                'permissions_management' => [],
             ])
             ->setActionData([
                 'name' => 'temp-lead-updated',
                 'permissions_pos' => ['pos.access', 'pos.refund'],
                 'permissions_operations' => ['kitchen.prepare'],
+                'permissions_reports' => [],
                 'permissions_management' => [],
             ])
             ->callMountedAction()

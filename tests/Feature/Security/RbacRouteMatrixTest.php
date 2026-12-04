@@ -17,18 +17,18 @@ class RbacRouteMatrixTest extends TestCase
         '/pos' => ['pos.access'],
         '/menu' => ['menu.view'],
         '/kitchen' => ['kitchen.view'],
-        '/admin' => ['reports.view'],
+        '/admin' => ['dashboard.view'],
         '/admin/sales-records' => ['reports.view'],
-        '/admin/orders' => ['reports.view', 'pos.refund'],
+        '/admin/orders' => ['transactions.view'],
         '/admin/meals' => ['menu.manage'],
         '/admin/meal-categories' => ['menu.manage'],
         '/admin/users' => ['users.manage'],
         '/admin/branches' => ['branch.manage'],
         '/admin/roles' => ['roles.manage'],
-        '/admin/activity-logs' => ['reports.view', 'users.manage'],
-        '/admin/sales-records/export-csv' => ['reports.view'],
-        '/admin/sales-records/export-excel' => ['reports.view'],
-        '/admin/sales-records/audit-report' => ['reports.view'],
+        '/admin/activity-logs' => ['audit_logs.view'],
+        '/admin/sales-records/export-csv' => ['reports.export'],
+        '/admin/sales-records/export-excel' => ['reports.export'],
+        '/admin/sales-records/audit-report' => ['reports.export'],
     ];
 
     protected function setUp(): void
@@ -78,10 +78,46 @@ class RbacRouteMatrixTest extends TestCase
     {
         $user = User::whereHas('roles', fn ($query) => $query->where('name', 'super-admin'))->firstOrFail();
         $this->actingAs($user)->get('/admin/sales-records')->assertOk();
-        Role::findByName('super-admin')->revokePermissionTo('reports.view');
+        Role::findByName('super-admin')->revokePermissionTo(['reports.view', 'reports.export']);
         $this->get('/admin/sales-records')->assertForbidden();
         $this->get('/admin/sales-records/export-csv')->assertForbidden();
         $this->get('/admin/sales-records/export-excel')->assertForbidden();
+        $this->get('/admin/sales-records/audit-report')->assertForbidden();
+        $this->get('/admin/orders')->assertOk();
+        $this->get('/admin/activity-logs')->assertOk();
+    }
+
+    public function test_pos_refund_does_not_bypass_transactions_view_for_transaction_history(): void
+    {
+        $role = Role::findByName('super-admin');
+        $role->revokePermissionTo('transactions.view');
+        $role->givePermissionTo('pos.refund');
+
+        $user = User::whereHas('roles', fn ($query) => $query->where('name', 'super-admin'))->firstOrFail();
+        $this->actingAs($user)->get('/admin/orders')->assertForbidden();
+    }
+
+    public function test_audit_logs_require_audit_logs_view_independently_of_users_manage_and_reports_view(): void
+    {
+        $role = Role::findByName('super-admin');
+        $role->revokePermissionTo('audit_logs.view');
+
+        $user = User::whereHas('roles', fn ($query) => $query->where('name', 'super-admin'))->firstOrFail();
+        $this->assertTrue($user->can('users.manage'));
+        $this->assertTrue($user->can('reports.view'));
+        $this->actingAs($user)->get('/admin/activity-logs')->assertForbidden();
+    }
+
+    public function test_reports_view_without_reports_export_denies_exports_and_audit_report(): void
+    {
+        $role = Role::findByName('super-admin');
+        $role->revokePermissionTo('reports.export');
+
+        $user = User::whereHas('roles', fn ($query) => $query->where('name', 'super-admin'))->firstOrFail();
+        $this->actingAs($user)->get('/admin/sales-records')->assertOk();
+        $this->get('/admin/sales-records/export-csv')->assertForbidden();
+        $this->get('/admin/sales-records/export-excel')->assertForbidden();
+        $this->get('/admin/sales-records/audit-report')->assertForbidden();
     }
 
     public function test_report_exports_require_panel_permission_even_with_report_grant(): void

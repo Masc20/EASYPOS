@@ -29,11 +29,11 @@ class ActivityLogResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Staff & Access Control';
 
-    protected static ?string $navigationLabel = 'Logs';
+    protected static ?string $navigationLabel = 'Audit Logs';
 
-    protected static ?string $modelLabel = 'Activity Log';
+    protected static ?string $modelLabel = 'Audit Log';
 
-    protected static ?string $pluralModelLabel = 'Activity Logs';
+    protected static ?string $pluralModelLabel = 'Audit Logs';
 
     protected static ?int $navigationSort = 3;
 
@@ -45,7 +45,7 @@ class ActivityLogResource extends Resource
             return false;
         }
 
-        return ($user->can('reports.view') || $user->can('users.manage'))
+        return $user->can('audit_logs.view')
             && $user->hasAnyRole(StaffRole::managementValues())
             && (! $user->isBranchScoped() || $user->branch_id !== null);
     }

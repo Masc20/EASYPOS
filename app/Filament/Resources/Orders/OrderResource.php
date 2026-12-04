@@ -23,7 +23,7 @@ class OrderResource extends Resource
 
         return (bool) ($user
             && $user->canAccessAdmin()
-            && ($user->can('reports.view') || $user->can('pos.refund'))
+            && $user->can('transactions.view')
             && (! $user->isBranchScoped() || $user->branch_id !== null));
     }
 

@@ -24,18 +24,21 @@ class RoleForm
         'permissions_operations' => [
             'menu.view',
             'kitchen.view',
-            'kitchen.status',
             'kitchen.prepare',
-            'kitchen.manage',
+        ],
+        'permissions_reports' => [
+            'dashboard.view',
+            'reports.view',
+            'reports.export',
+            'transactions.view',
+            'audit_logs.view',
         ],
         'permissions_management' => [
             'menu.manage',
-            'reports.view',
             'users.manage',
             'financial.control',
             'admin.access',
             'branch.manage',
-            'branches.manage',
             'roles.manage',
         ],
     ];
@@ -73,6 +76,12 @@ class RoleForm
                             icon: 'heroicon-o-fire',
                             field: 'permissions_operations',
                             permissions: self::PERMISSION_TABS['permissions_operations'],
+                        ),
+                        self::makePermissionTab(
+                            title: 'Reports & Logs',
+                            icon: 'heroicon-o-chart-bar',
+                            field: 'permissions_reports',
+                            permissions: self::PERMISSION_TABS['permissions_reports'],
                         ),
                         self::makePermissionTab(
                             title: 'Backoffice & Admin',

@@ -25,7 +25,11 @@ class PermissionEnum
             'branch.manage', 'branches.manage' => 'Manage Branches & Store Locations',
             'roles.manage' => 'Manage Roles & Permissions',
             'users.manage' => 'Manage Staff Accounts',
-            'reports.view' => 'View Sales Reports & Exports',
+            'dashboard.view' => 'View Back-Office Dashboard',
+            'reports.view' => 'View Sales Reports & Summaries',
+            'reports.export' => 'Export Sales Reports & Audit Printouts',
+            'transactions.view' => 'View Transaction History',
+            'audit_logs.view' => 'View System & Audit Logs',
             'financial.control' => 'Financial & Tax Controls',
             default => str_replace(['.', '-', '_'], ' ', ucwords($permission, '.-_')),
         };
@@ -48,7 +52,12 @@ class PermissionEnum
             'admin.access' => 'Sign in to the /admin back-office portal using email and password.',
             'branch.manage', 'branches.manage' => 'Create and edit store branches (HQ System Admin / Owner only).',
             'users.manage' => 'Create, edit, and deactivate staff accounts within authorized branch scope.',
-            'reports.view' => 'View sales dashboards, transaction history, and printable/CSV audit reports.',
+            'roles.manage' => 'Create, edit, and delete roles and assign capability permissions.',
+            'dashboard.view' => 'Open the /admin analytics dashboard with revenue and hourly KPIs.',
+            'reports.view' => 'View sales records, best-sellers, and periodic sales summaries.',
+            'reports.export' => 'Download CSV/Excel sales exports and open printable periodic audit reports.',
+            'transactions.view' => 'Open the Transaction History list and inspect individual order receipts.',
+            'audit_logs.view' => 'View system, security, attendance, and POS audit logs.',
             'financial.control' => 'Access HQ-wide financial, tax, and executive reconciliation controls.',
             default => 'System capability permission.',
         };
@@ -61,7 +70,7 @@ class PermissionEnum
     {
         return match ($permission) {
             'branch.manage', 'branches.manage', 'roles.manage', 'financial.control' => 'HQ / Global Only',
-            'admin.access', 'users.manage', 'reports.view', 'menu.manage' => 'Branch or Global by Role',
+            'admin.access', 'users.manage', 'dashboard.view', 'reports.view', 'reports.export', 'transactions.view', 'audit_logs.view', 'menu.manage' => 'Branch or Global by Role',
             default => 'Assigned Branch Station',
         };
     }

@@ -39,6 +39,7 @@
                         'status' => $exportStatus,
                     ], fn ($value) => filled($value));
                 @endphp
+                @if (auth()->user()?->can('reports.export'))
                 <x-filament::dropdown placement="bottom-end">
                     <x-slot name="trigger">
                         <x-filament::button color="gray" size="xs" icon="heroicon-m-arrow-down-tray"
@@ -65,6 +66,7 @@
                     <x-filament::icon icon="heroicon-m-printer" class="w-3.5 h-3.5" />
                     Print Audit Report
                 </a>
+                @endif
             </div>
         </div>
     </x-slot>

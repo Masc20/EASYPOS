@@ -36,6 +36,7 @@
                         fn($value) => filled($value),
                     );
                 @endphp
+                @if (auth()->user()?->can('reports.export'))
                 <x-filament::dropdown placement="bottom-end">
                     <x-slot name="trigger">
                         <x-filament::button color="success" size="sm" icon="heroicon-m-arrow-down-tray">
@@ -53,6 +54,7 @@
                         </x-filament::dropdown.list.item>
                     </x-filament::dropdown.list>
                 </x-filament::dropdown>
+                @endif
             </div>
         </div>
     </x-slot>

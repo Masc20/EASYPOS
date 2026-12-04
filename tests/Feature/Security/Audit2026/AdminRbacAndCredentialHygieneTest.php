@@ -242,7 +242,8 @@ class AdminRbacAndCredentialHygieneTest extends TestCase
                     'name' => 'renamed-'.$originalName,
                     'permissions_pos' => ['pos.access', 'pos.checkout'],
                     'permissions_operations' => ['menu.view'],
-                    'permissions_management' => ['admin.access', 'reports.view'],
+                    'permissions_reports' => ['reports.view'],
+                    'permissions_management' => ['admin.access'],
                 ])
                 ->assertHasNoActionErrors();
 

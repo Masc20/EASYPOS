@@ -33,14 +33,14 @@ Route::middleware(['auth', 'permission:kitchen.view', 'throttle:pos'])->group(fu
     Route::view('/kitchen', 'pages.kitchen')->name('kitchen');
 });
 
-Route::middleware(['auth', 'permission:reports.view', 'throttle:reports'])->get('/admin/sales-records/audit-report', function (\Illuminate\Http\Request $request, \App\Domains\PointOfSale\Services\SalesAggregationService $service) {
+Route::middleware(['auth', 'permission:reports.export', 'throttle:reports'])->get('/admin/sales-records/audit-report', function (\Illuminate\Http\Request $request, \App\Domains\PointOfSale\Services\SalesAggregationService $service) {
     $user = auth()->user();
 
     if (session(\App\Support\Constants\SystemConstants::SESSION_AUTH_METHOD) === 'pin') {
         abort(403, 'Back-office reports cannot be accessed from a floor PIN session.');
     }
 
-    if (! $user->canAccessAdmin() || ! $user->can('reports.view')) {
+    if (! $user->canAccessAdmin() || ! $user->can('reports.export')) {
         abort(403);
     }
 
@@ -82,7 +82,7 @@ $exportSalesRecords = function (\Illuminate\Http\Request $request, \App\Domains\
         abort(403, 'Back-office exports cannot be accessed from a floor PIN session.');
     }
 
-    if (! $user->canAccessAdmin() || ! $user->can('reports.view')) {
+    if (! $user->canAccessAdmin() || ! $user->can('reports.export')) {
         abort(403);
     }
 
@@ -143,7 +143,7 @@ $exportSalesRecords = function (\Illuminate\Http\Request $request, \App\Domains\
     ]);
 };
 
-Route::middleware(['auth', 'permission:reports.view', 'throttle:reports'])->group(function () use ($exportSalesRecords) {
+Route::middleware(['auth', 'permission:reports.export', 'throttle:reports'])->group(function () use ($exportSalesRecords) {
     Route::get('/admin/sales-records/export-csv', $exportSalesRecords)->name('sales-records.export-csv');
     Route::get('/admin/sales-records/export-excel', $exportSalesRecords)->name('sales-records.export-excel');
     Route::get('/admin/sales-records/export-periodic-csv', $exportSalesRecords)->name('sales-records.export-periodic-csv');

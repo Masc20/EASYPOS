@@ -24,7 +24,7 @@ class DailySalesRevenueChart extends ChartWidget
 
     public static function canView(): bool
     {
-        return \App\Filament\Pages\SalesRecords::canAccess();
+        return \App\Filament\Pages\Dashboard::canAccess() || \App\Filament\Pages\SalesRecords::canAccess();
     }
 
     public function boot(): void
